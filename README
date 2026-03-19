@@ -1,0 +1,244 @@
+# Network Traffic Analysis System
+
+A comprehensive network traffic anomaly detection and root cause analysis system with a modern web dashboard.
+
+## Features
+
+- **Real-time Network Monitoring**: Monitor bandwidth, latency, and packet loss across network devices
+- **Anomaly Detection**: Z-score based statistical anomaly detection with configurable thresholds
+- **Root Cause Analysis**: Correlation analysis, topology-based RCA, and rule-based diagnostics
+- **Interactive Dashboard**: Modern React-based dashboard with real-time charts and visualizations
+- **RESTful API**: FastAPI backend with comprehensive endpoints for metrics, anomalies, and RCA
+- **WebSocket Streaming**: Real-time data streaming for live monitoring
+
+## Tech Stack
+
+### Backend
+- **FastAPI**: Modern Python web framework
+- **SQLAlchemy**: SQL toolkit and ORM
+- **PostgreSQL**: Primary database (via TimescaleDB extension for time-series optimization)
+- **Pandas/NumPy**: Data processing and analysis
+- **Scikit-learn**: Machine learning utilities
+
+### Frontend
+- **Next.js 14**: React framework with App Router
+- **TypeScript**: Type-safe development
+- **Tailwind CSS**: Utility-first CSS framework
+- **ShadCN UI**: High-quality UI components
+- **Recharts**: Composable charting library
+
+## Project Structure
+
+```
+network-analysis/
+├── backend/
+│   ├── app/
+│   │   ├── models/          # SQLAlchemy database models
+│   │   ├── services/        # Business logic (anomaly detection, RCA)
+│   │   ├── routes/          # API endpoints
+│   │   ├── config.py        # Configuration settings
+│   │   └── main.py          # FastAPI application
+│   ├── requirements.txt     # Python dependencies
+│   ├── Dockerfile          # Backend container
+│   └── .env                # Environment variables
+├── frontend/
+│   ├── src/
+│   │   ├── app/            # Next.js pages
+│   │   ├── components/     # React components
+│   │   └── lib/            # Utilities and API client
+│   ├── package.json        # Node dependencies
+│   └── tailwind.config.js  # Tailwind configuration
+├── docker-compose.yml      # Multi-container setup
+└── README.md              # This file
+```
+
+## Quick Start
+
+### Option 1: Docker Compose (Recommended)
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd network-analysis
+   ```
+
+2. **Start all services**
+   ```bash
+   docker-compose up -d
+   ```
+
+3. **Access the application**
+   - Frontend: http://localhost:3000
+   - Backend API: http://localhost:8000
+   - API Documentation: http://localhost:8000/docs
+
+### Option 2: Manual Setup
+
+#### Prerequisites
+- Python 3.11+
+- Node.js 18+
+- PostgreSQL 15+
+
+#### Backend Setup
+
+1. **Navigate to backend directory**
+   ```bash
+   cd backend
+   ```
+
+2. **Create virtual environment**
+   ```bash
+   python -m venv venv
+   source venv/bin/activate  # On Windows: venv\Scripts\activate
+   ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Set up PostgreSQL**
+   ```bash
+   # Create database
+   createdb network_analysis
+   ```
+
+5. **Configure environment**
+   Edit `.env` file with your database credentials:
+   ```
+   DATABASE_URL=postgresql://username:password@localhost:5432/network_analysis
+   DEBUG=True
+   Z_SCORE_THRESHOLD=3.0
+   WINDOW_SIZE=100
+   ```
+
+6. **Run the backend**
+   ```bash
+   uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+   ```
+
+#### Frontend Setup
+
+1. **Navigate to frontend directory**
+   ```bash
+   cd frontend
+   ```
+
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
+
+3. **Run the development server**
+   ```bash
+   npm run dev
+   ```
+
+4. **Access the dashboard**
+   Open http://localhost:3000 in your browser
+
+## API Endpoints
+
+### Metrics
+- `GET /metrics/` - List network metrics with filters
+- `GET /metrics/devices` - Get all monitored devices
+- `GET /metrics/summary` - Get metrics summary statistics
+- `GET /metrics/{device_id}` - Get metrics for specific device
+
+### Anomalies
+- `GET /anomalies/` - List detected anomalies
+- `GET /anomalies/summary` - Get anomaly summary by severity
+- `GET /anomalies/top-devices` - Get devices with most anomalies
+- `GET /anomalies/{id}` - Get specific anomaly details
+
+### Root Cause Analysis
+- `GET /rca/{anomaly_id}` - Get RCA for specific anomaly
+- `POST /rca/{anomaly_id}/analyze` - Trigger new RCA analysis
+- `GET /rca/health` - Get network health score
+- `GET /rca/top-causes` - Get most common root causes
+
+### WebSocket Streams
+- `WS /ws/stream` - Real-time metrics streaming
+- `WS /ws/anomalies` - Real-time anomaly alerts
+
+## Configuration
+
+### Backend Configuration (`.env`)
+- `DATABASE_URL`: PostgreSQL connection string
+- `Z_SCORE_THRESHOLD`: Threshold for anomaly detection (default: 3.0)
+- `WINDOW_SIZE`: Rolling window size for statistics (default: 100)
+- `DEBUG`: Enable debug mode (True/False)
+
+### Frontend Configuration
+- `NEXT_PUBLIC_API_URL`: Backend API URL (default: http://localhost:8000)
+
+## Sample Data
+
+The system automatically generates synthetic network traffic data on first startup, including:
+- 8 network devices (routers, switches, servers, etc.)
+- Multiple interfaces per device
+- 7 days of historical data at 5-minute intervals
+- ~2% anomaly injection rate
+
+## Anomaly Detection
+
+The system uses a Z-score based approach:
+1. Calculates rolling mean and standard deviation for each metric
+2. Flags values exceeding the threshold (default: 3σ)
+3. Assigns severity based on deviation magnitude:
+   - Critical: |z| ≥ 5
+   - High: |z| ≥ 4
+   - Medium: |z| ≥ 3.5
+   - Low: |z| ≥ 3
+
+## Root Cause Analysis
+
+RCA uses multiple techniques:
+1. **Correlation Analysis**: Find temporally correlated anomalies
+2. **Topology-Based**: Trace issues through network topology
+3. **Rule-Based**: Apply domain-specific diagnostic rules
+
+## Development
+
+### Adding New Anomaly Detection Algorithms
+1. Extend `AnomalyDetector` class in `backend/app/services/anomaly_detector.py`
+2. Implement detection method
+3. Update `detect_anomalies()` to use new algorithm
+
+### Adding New RCA Rules
+1. Add rule definition to `RCA_RULES` in `backend/app/services/rca_engine.py`
+2. Define conditions and root cause templates
+3. Set confidence score
+
+### Customizing Dashboard
+1. Add new components in `frontend/src/components/`
+2. Create new pages in `frontend/src/app/`
+3. Extend API client in `frontend/src/lib/api.ts`
+
+## Troubleshooting
+
+### Database Connection Issues
+- Ensure PostgreSQL is running
+- Check DATABASE_URL in .env
+- Verify database exists
+
+### Frontend Build Errors
+- Clear node_modules and reinstall: `rm -rf node_modules && npm install`
+- Check Node.js version (18+ required)
+
+### API Connection Errors
+- Verify backend is running on port 8000
+- Check CORS settings in main.py
+- Verify NEXT_PUBLIC_API_URL in frontend
+
+## License
+
+MIT License - see LICENSE file for details
+
+## Contributing
+
+1. Fork the repository
+2. Create feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open Pull Request
